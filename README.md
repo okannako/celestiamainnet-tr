@@ -1,6 +1,8 @@
 <img width="2752" height="1536" alt="mainnettr" src="https://github.com/user-attachments/assets/8862a896-db75-435c-9ef1-cdc070e7ccec" />
 
-* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v10.5.0, celestia-node v0.34.4).
+# Celestia Mainnet Node Kurulumları
+
+* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v10.6.0, celestia-node v0.34.4).
 
 * Full Storage Node tipi celestia-node'dan kaldırıldı. Bütün veriyi tutmak isteyenler Bridge Node'u --archival ile çalıştırabilir.
 
@@ -14,7 +16,7 @@
  - Bandwidth: 1 Gbps
  - İşletim Sistemi: Ubuntu 24.04 (celestia-app glibc 2.38 istiyor, Ubuntu 22.04'te çalışmaz)
 
-NOT: Mainnet'te şu an celestia-app v10.5.0 ve celestia-node v0.34.4 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
+NOT: Mainnet'te şu an celestia-app v10.6.0 ve celestia-node v0.34.4 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
 
 ### Sistem Güncellemeleri
 ```
@@ -42,7 +44,7 @@ cd $HOME
 rm -rf celestia-app
 git clone https://github.com/celestiaorg/celestia-app.git
 cd celestia-app/
-APP_VERSION=v10.5.0
+APP_VERSION=v10.6.0
 git checkout tags/$APP_VERSION -b $APP_VERSION
 make install
 celestia-appd version
@@ -158,8 +160,8 @@ NOT: Ağda olan bütün durumları ve tx sonuçarı için [Explorer](https://cel
 - Fibre, celestia-app ile aynı sürümden indirilir.
 ```
 cd $HOME
-wget https://github.com/celestiaorg/celestia-app/releases/download/v10.5.0/fibre_Linux_x86_64.tar.gz
-wget https://github.com/celestiaorg/celestia-app/releases/download/v10.5.0/checksums.txt
+wget https://github.com/celestiaorg/celestia-app/releases/download/v10.6.0/fibre_Linux_x86_64.tar.gz
+wget https://github.com/celestiaorg/celestia-app/releases/download/v10.6.0/checksums.txt
 sha256sum --ignore-missing --check checksums.txt
 tar -xzf fibre_Linux_x86_64.tar.gz
 sudo mv fibre /usr/local/bin/
@@ -231,6 +233,57 @@ celestia-appd config sync --fibre-home /data/fibre
 sudo systemctl restart fibre
 ```
 
+
+## Güncelleme (Validator ve Fibre)
+
+- Bu bölüm, bu kılavuzla kurulmuş bir validator ve Fibre sunucusunu yeni sürüme geçirmek içindir. Son güncelleme: **v10.6.0**. Sonraki güncellemelerde sadece APP_VERSION satırını değiştirmeniz yeterlidir.
+- Önce yeni sürümü derleyip indiriyoruz, sonra servisleri yeniden başlatıyoruz. Böylece node'un kapalı kaldığı süre birkaç saniye olur.
+
+### celestia-app Güncellemek
+```
+APP_VERSION=v10.6.0
+cd $HOME/celestia-app
+git fetch --tags
+git checkout -f tags/$APP_VERSION
+make install
+celestia-appd version
+```
+
+- Sürüm doğru görünüyorsa node'u yeniden başlatın.
+```
+sudo systemctl restart celestia-appd && sudo journalctl -u celestia-appd -f
+```
+
+### Fibre Güncellemek
+- Fibre, celestia-app ile aynı sürümden indirilir. Fibre verisini /data/fibre dışında bir yerde tutuyorsanız komutlardaki /data/fibre kısmını kendi klasörünüzle değiştirin.
+```
+APP_VERSION=v10.6.0
+cd $HOME
+wget https://github.com/celestiaorg/celestia-app/releases/download/$APP_VERSION/fibre_Linux_x86_64.tar.gz
+wget https://github.com/celestiaorg/celestia-app/releases/download/$APP_VERSION/checksums.txt
+sha256sum --ignore-missing --check checksums.txt
+tar -xzf fibre_Linux_x86_64.tar.gz
+rm fibre_Linux_x86_64.tar.gz checksums.txt
+```
+
+- checksum kontrolü OK verdiyse Fibre'ı durdurup yeni dosyayı yerine koyun ve ayarları eşitleyin.
+```
+sudo systemctl stop fibre
+sudo mv fibre /usr/local/bin/
+fibre version
+celestia-appd config sync --fibre-home /data/fibre --dry-run
+celestia-appd config sync --fibre-home /data/fibre
+sudo systemctl start fibre && sudo journalctl -u fibre -f
+```
+
+### Güncelleme Kontrolü
+- Node senkron olmalı (false) ve Fibre adresiniz hâlâ kayıtlı görünmeli (found: true).
+```
+celestia-appd status 2>&1 | jq .sync_info.catching_up
+celestia-appd query valaddr provider $(celestia-appd comet show-address)
+```
+
+- celestiawatch kullanıyorsanız `sudo celestiawatch doctor` ile hepsini tek seferde kontrol edebilirsiniz.
 
 ## Bridge Node Minimum Sistem Gereksinimleri
 
