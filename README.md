@@ -2,7 +2,7 @@
 
 # Celestia Mainnet Node Kurulumları
 
-* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v10.6.0, celestia-node v0.34.4).
+* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v10.6.0, celestia-node v0.35.0).
 
 * Full Storage Node tipi celestia-node'dan kaldırıldı. Bütün veriyi tutmak isteyenler Bridge Node'u --archival ile çalıştırabilir.
 
@@ -16,7 +16,7 @@
  - Bandwidth: 1 Gbps
  - İşletim Sistemi: Ubuntu 24.04 (celestia-app glibc 2.38 istiyor, Ubuntu 22.04'te çalışmaz)
 
-NOT: Mainnet'te şu an celestia-app v10.6.0 ve celestia-node v0.34.4 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
+NOT: Mainnet'te şu an celestia-app v10.6.0 ve celestia-node v0.35.0 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
 
 ### Sistem Güncellemeleri
 ```
@@ -27,7 +27,7 @@ sudo apt install make -y
 
 ### Go Yüklemek
 ```
-ver="1.26.9"
+ver="1.26.10"
 cd $HOME
 wget "https://go.dev/dl/go$ver.linux-amd64.tar.gz"
 sudo rm -rf /usr/local/go
@@ -302,7 +302,7 @@ sudo apt install make -y
 
 ### Go Yüklemek
 ```
-ver="1.26.9"
+ver="1.26.10"
 cd $HOME
 wget "https://go.dev/dl/go$ver.linux-amd64.tar.gz"
 sudo rm -rf /usr/local/go
@@ -319,13 +319,13 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.34.4
+git checkout tags/v0.35.0
 make build
 make install
 make cel-key
 ```
 
-- Versiyon Kontrol ```celestia version``` >>> v0.34.4
+- Versiyon Kontrol ```celestia version``` >>> v0.35.0
 
 ### Init İşlemi
 - Kendi consensus node'unuz varsa rpc.celestia.pops.one yerine onun IP'sini yazın (o node'da gRPC açık olmalı).
@@ -422,7 +422,7 @@ sudo apt install make -y
 
 ### Go Yüklemek
 ```
-ver="1.26.9"
+ver="1.26.10"
 cd $HOME
 wget "https://go.dev/dl/go$ver.linux-amd64.tar.gz"
 sudo rm -rf /usr/local/go
@@ -439,7 +439,7 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.34.4
+git checkout tags/v0.35.0
 make build
 make install
 make cel-key
@@ -500,6 +500,51 @@ sudo systemctl disable celestia-light
 sudo rm /etc/systemd/system/celestia-light.service
 rm -rf $HOME/celestia-node
 rm -rf $HOME/.celestia-light
+```
+
+## Bridge ve Light Node Güncelleme
+
+- Bu bölüm, bu kılavuzla kurulmuş bir Bridge veya Light Node'u yeni sürüme geçirmek içindir. Son güncelleme: **v0.35.0**. Sonraki güncellemelerde sadece NODE_VERSION satırını değiştirmeniz yeterlidir.
+- v0.35.0 ile Bitswap kaldırıldı (yerine shrex kullanılıyor), JWT token iptali eklendi ve güvenlik/kararlılık düzeltmeleri geldi. Ağ genelinde ortak bir yükseltme zamanı yok, istediğiniz zaman güncelleyebilirsiniz.
+
+### Go Güncellemek
+- v0.35.0'ı derlemek için Go 1.26.10 veya üstü gerekiyor. `go version` zaten 1.26.10 veya üstünü gösteriyorsa bu adımı atlayın.
+```
+ver="1.26.10"
+cd $HOME
+wget "https://go.dev/dl/go$ver.linux-amd64.tar.gz"
+sudo rm -rf /usr/local/go
+sudo tar -C /usr/local -xzf "go$ver.linux-amd64.tar.gz"
+rm "go$ver.linux-amd64.tar.gz"
+source $HOME/.bash_profile
+go version
+```
+
+### celestia-node Güncellemek
+```
+NODE_VERSION=v0.35.0
+cd $HOME/celestia-node
+git fetch --tags
+git checkout -f tags/$NODE_VERSION
+make build
+make install
+make cel-key
+celestia version
+```
+
+### Bridge Node İçin
+- Node'u durdurup ayar dosyasını yeni sürüme göre güncelliyoruz, sonra tekrar başlatıyoruz.
+```
+sudo systemctl stop celestia-bridge
+celestia bridge config-update --p2p.network celestia
+sudo systemctl start celestia-bridge && sudo journalctl -u celestia-bridge -f
+```
+
+### Light Node İçin
+```
+sudo systemctl stop celestia-light
+celestia light config-update --p2p.network celestia
+sudo systemctl start celestia-light && sudo journalctl -u celestia-light -f
 ```
 
 ### bbr Aktif Hale Getirmek (Mutlaka Yapın)
