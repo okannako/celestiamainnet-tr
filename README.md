@@ -2,7 +2,7 @@
 
 # Celestia Mainnet Node Kurulumları
 
-* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v10.6.0, celestia-node v0.35.0).
+* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v11.0.0, celestia-node v0.36.0).
 
 * Full Storage Node tipi celestia-node'dan kaldırıldı. Bütün veriyi tutmak isteyenler Bridge Node'u --archival ile çalıştırabilir.
 
@@ -16,7 +16,7 @@
  - Bandwidth: 1 Gbps
  - İşletim Sistemi: Ubuntu 24.04 (celestia-app glibc 2.38 istiyor, Ubuntu 22.04'te çalışmaz)
 
-NOT: Mainnet'te şu an celestia-app v10.6.0 ve celestia-node v0.35.0 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
+NOT: Mainnet'te şu an celestia-app v11.0.0 ve celestia-node v0.36.0 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
 
 ### Sistem Güncellemeleri
 ```
@@ -44,7 +44,7 @@ cd $HOME
 rm -rf celestia-app
 git clone https://github.com/celestiaorg/celestia-app.git
 cd celestia-app/
-APP_VERSION=v10.6.0
+APP_VERSION=v11.0.0
 git checkout tags/$APP_VERSION -b $APP_VERSION
 make install
 celestia-appd version
@@ -160,8 +160,8 @@ NOT: Ağda olan bütün durumları ve tx sonuçarı için [Explorer](https://cel
 - Fibre, celestia-app ile aynı sürümden indirilir.
 ```
 cd $HOME
-wget https://github.com/celestiaorg/celestia-app/releases/download/v10.6.0/fibre_Linux_x86_64.tar.gz
-wget https://github.com/celestiaorg/celestia-app/releases/download/v10.6.0/checksums.txt
+wget https://github.com/celestiaorg/celestia-app/releases/download/v11.0.0/fibre_Linux_x86_64.tar.gz
+wget https://github.com/celestiaorg/celestia-app/releases/download/v11.0.0/checksums.txt
 sha256sum --ignore-missing --check checksums.txt
 tar -xzf fibre_Linux_x86_64.tar.gz
 sudo mv fibre /usr/local/bin/
@@ -236,12 +236,14 @@ sudo systemctl restart fibre
 
 ## Güncelleme (Validator ve Fibre)
 
-- Bu bölüm, bu kılavuzla kurulmuş bir validator ve Fibre sunucusunu yeni sürüme geçirmek içindir. Son güncelleme: **v10.6.0**. Sonraki güncellemelerde sadece APP_VERSION satırını değiştirmeniz yeterlidir.
+- Bu bölüm, bu kılavuzla kurulmuş bir validator ve Fibre sunucusunu yeni sürüme geçirmek içindir. Son güncelleme: **v11.0.0**. Sonraki güncellemelerde sadece APP_VERSION satırını değiştirmeniz yeterlidir.
+- **v11.0.0 koordineli (zorunlu) bir yükseltme.** Bütün validatorlerin bu sürümü kurması gerekiyor. Yeni sürüm, ağ v11'e geçene kadar mevcut sürümle çalışmaya devam eder; ağ, validatorlerin oy gücünün 5/6'sı sinyal verdikten 7 gün sonra v11'e geçer. Bu yüzden güncellemeyi beklemeden şimdi yapın.
+- v11 ile, Keplr/Web3Auth sosyal giriş olayında anahtarları açığa çıkan 41.963 hesap fonlarını sadece Web3Auth'un kurtarma adresine (`celestia1atuap9kfnt6y8ykvn3437e7j3z8qffh33pzt53`) gönderebiliyor.
 - Önce yeni sürümü derleyip indiriyoruz, sonra servisleri yeniden başlatıyoruz. Böylece node'un kapalı kaldığı süre birkaç saniye olur.
 
 ### celestia-app Güncellemek
 ```
-APP_VERSION=v10.6.0
+APP_VERSION=v11.0.0
 cd $HOME/celestia-app
 git fetch --tags
 git checkout -f tags/$APP_VERSION
@@ -257,7 +259,7 @@ sudo systemctl restart celestia-appd && sudo journalctl -u celestia-appd -f
 ### Fibre Güncellemek
 - Fibre, celestia-app ile aynı sürümden indirilir. Fibre verisini /data/fibre dışında bir yerde tutuyorsanız komutlardaki /data/fibre kısmını kendi klasörünüzle değiştirin.
 ```
-APP_VERSION=v10.6.0
+APP_VERSION=v11.0.0
 cd $HOME
 wget https://github.com/celestiaorg/celestia-app/releases/download/$APP_VERSION/fibre_Linux_x86_64.tar.gz
 wget https://github.com/celestiaorg/celestia-app/releases/download/$APP_VERSION/checksums.txt
@@ -319,13 +321,13 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.35.0
+git checkout tags/v0.36.0
 make build
 make install
 make cel-key
 ```
 
-- Versiyon Kontrol ```celestia version``` >>> v0.35.0
+- Versiyon Kontrol ```celestia version``` >>> v0.36.0
 
 ### Init İşlemi
 - Kendi consensus node'unuz varsa rpc.celestia.pops.one yerine onun IP'sini yazın (o node'da gRPC açık olmalı).
@@ -439,7 +441,7 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.35.0
+git checkout tags/v0.36.0
 make build
 make install
 make cel-key
@@ -504,11 +506,11 @@ rm -rf $HOME/.celestia-light
 
 ## Bridge ve Light Node Güncelleme
 
-- Bu bölüm, bu kılavuzla kurulmuş bir Bridge veya Light Node'u yeni sürüme geçirmek içindir. Son güncelleme: **v0.35.0**. Sonraki güncellemelerde sadece NODE_VERSION satırını değiştirmeniz yeterlidir.
-- v0.35.0 ile Bitswap kaldırıldı (yerine shrex kullanılıyor), JWT token iptali eklendi ve güvenlik/kararlılık düzeltmeleri geldi. Ağ genelinde ortak bir yükseltme zamanı yok, istediğiniz zaman güncelleyebilirsiniz.
+- Bu bölüm, bu kılavuzla kurulmuş bir Bridge veya Light Node'u yeni sürüme geçirmek içindir. Son güncelleme: **v0.36.0**. Sonraki güncellemelerde sadece NODE_VERSION satırını değiştirmeniz yeterlidir.
+- **v0.36.0 zorunlu bir güncelleme.** celestia-app v11 desteği getiriyor. Ağ v11'e geçtiğinde eski sürümdeki Bridge ve Light Node'lar çalışmayı durduracak, bu yüzden v11 aktif olmadan önce güncelleyin.
 
 ### Go Güncellemek
-- v0.35.0'ı derlemek için Go 1.26.10 veya üstü gerekiyor. `go version` zaten 1.26.10 veya üstünü gösteriyorsa bu adımı atlayın.
+- celestia-node'u derlemek için Go 1.26.10 veya üstü gerekiyor. `go version` zaten 1.26.10 veya üstünü gösteriyorsa bu adımı atlayın.
 ```
 ver="1.26.10"
 cd $HOME
@@ -522,7 +524,7 @@ go version
 
 ### celestia-node Güncellemek
 ```
-NODE_VERSION=v0.35.0
+NODE_VERSION=v0.36.0
 cd $HOME/celestia-node
 git fetch --tags
 git checkout -f tags/$NODE_VERSION
