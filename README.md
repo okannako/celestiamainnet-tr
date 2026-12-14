@@ -2,7 +2,7 @@
 
 # Celestia Mainnet Node Kurulumları
 
-* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v11.0.0, celestia-node v0.36.0).
+* Celestia Mainnet Beta ağında bu kılavuz içerisinde adım adım ilerleyerek Validator, Fibre, Bridge ve Light Node çalıştırabilirsiniz. Kılavuz güncel sürümlere göre hazırlanmıştır(celestia-app v11.0.0, celestia-node v0.36.2).
 
 * Full Storage Node tipi celestia-node'dan kaldırıldı. Bütün veriyi tutmak isteyenler Bridge Node'u --archival ile çalıştırabilir.
 
@@ -16,7 +16,7 @@
  - Bandwidth: 1 Gbps
  - İşletim Sistemi: Ubuntu 24.04 (celestia-app glibc 2.38 istiyor, Ubuntu 22.04'te çalışmaz)
 
-NOT: Mainnet'te şu an celestia-app v11.0.0 ve celestia-node v0.36.0 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
+NOT: Mainnet'te şu an celestia-app v11.0.0 ve celestia-node v0.36.2 çalışıyor. v10 ile Fibre 20 Ekim 2026'da mainnette aktif oldu.
 
 ### Sistem Güncellemeleri
 ```
@@ -321,13 +321,13 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.36.0
+git checkout tags/v0.36.2
 make build
 make install
 make cel-key
 ```
 
-- Versiyon Kontrol ```celestia version``` >>> v0.36.0
+- Versiyon Kontrol ```celestia version``` >>> v0.36.2
 
 ### Init İşlemi
 - Kendi consensus node'unuz varsa rpc.celestia.pops.one yerine onun IP'sini yazın (o node'da gRPC açık olmalı).
@@ -441,7 +441,7 @@ cd $HOME
 rm -rf celestia-node
 git clone https://github.com/celestiaorg/celestia-node.git
 cd celestia-node/
-git checkout tags/v0.36.0
+git checkout tags/v0.36.2
 make build
 make install
 make cel-key
@@ -506,8 +506,8 @@ rm -rf $HOME/.celestia-light
 
 ## Bridge ve Light Node Güncelleme
 
-- Bu bölüm, bu kılavuzla kurulmuş bir Bridge veya Light Node'u yeni sürüme geçirmek içindir. Son güncelleme: **v0.36.0**. Sonraki güncellemelerde sadece NODE_VERSION satırını değiştirmeniz yeterlidir.
-- **v0.36.0 zorunlu bir güncelleme.** celestia-app v11 desteği getiriyor. Ağ v11'e geçtiğinde eski sürümdeki Bridge ve Light Node'lar çalışmayı durduracak, bu yüzden v11 aktif olmadan önce güncelleyin.
+- Bu bölüm, bu kılavuzla kurulmuş bir Bridge veya Light Node'u yeni sürüme geçirmek içindir. Son güncelleme: **v0.36.2**. Sonraki güncellemelerde sadece NODE_VERSION satırını değiştirmeniz yeterlidir.
+- **v0.36.2** güvenlik ve kararlılık düzeltmeleri içeriyor. Bridge ve Light Node'larınızı en kısa sürede güncelleyin. v11 desteği v0.36 ile geldiği için daha eski sürümdeki node'lar v11 aktif olduktan sonra çalışmaz.
 
 ### Go Güncellemek
 - celestia-node'u derlemek için Go 1.26.10 veya üstü gerekiyor. `go version` zaten 1.26.10 veya üstünü gösteriyorsa bu adımı atlayın.
@@ -524,7 +524,7 @@ go version
 
 ### celestia-node Güncellemek
 ```
-NODE_VERSION=v0.36.0
+NODE_VERSION=v0.36.2
 cd $HOME/celestia-node
 git fetch --tags
 git checkout -f tags/$NODE_VERSION
